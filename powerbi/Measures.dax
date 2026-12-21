@@ -1,0 +1,25 @@
+Open = VAR _lastDate = MAX(nb311_gold[month_end]) RETURN CALCULATE(SUM(nb311_gold[open_count]), nb311_gold[vintage] = "C", nb311_gold[month_end] = _lastDate)
+
+Aged 30+ = VAR _lastDate = MAX(nb311_gold[month_end]) RETURN CALCULATE(SUM(nb311_gold[aged]), nb311_gold[vintage] = "C", nb311_gold[month_end] = _lastDate)
+
+Received = CALCULATE(SUM(nb311_gold[intake]), nb311_gold[vintage] = "C")
+
+Closed = CALCULATE(SUM(nb311_gold[closures]), nb311_gold[vintage] = "C")
+
+Initial Open = VAR _lastDate = MAX(nb311_gold[month_end]) RETURN CALCULATE(SUM(nb311_gold[open_count]), nb311_gold[vintage] = "B", nb311_gold[month_end] = _lastDate)
+
+Initial Aged 30+ = VAR _lastDate = MAX(nb311_gold[month_end]) RETURN CALCULATE(SUM(nb311_gold[aged]), nb311_gold[vintage] = "B", nb311_gold[month_end] = _lastDate)
+
+Initial Received = CALCULATE(SUM(nb311_gold[intake]), nb311_gold[vintage] = "B")
+
+Initial Closed = CALCULATE(SUM(nb311_gold[closures]), nb311_gold[vintage] = "B")
+
+Aged share = DIVIDE([Aged 30+], [Open])
+
+Open change = [Open] - [Initial Open]
+
+Aged change = [Aged 30+] - [Initial Aged 30+]
+
+Late closures = [Closed] - [Initial Closed]
+
+Urgent aged = CALCULATE([Aged 30+], KEEPFILTERS(nb311_gold[priority]="P1"))

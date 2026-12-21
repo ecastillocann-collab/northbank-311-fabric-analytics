@@ -1,0 +1,45 @@
+# Publish source and small bundled aggregates only.
+
+# Credentials and secrets
+.env
+.env.*
+*.pem
+*.pfx
+*.key
+*.secrets.*
+
+# Generated raw extracts and large data (A.csv, B.csv, C.csv are recreated by the notebook or tools/generate.py)
+*.csv
+!data/nb311_gold.csv
+!data/Ranking.csv
+!data/monthly.csv
+data/A.csv
+data/B.csv
+data/C.csv
+*.parquet
+
+# Power BI binary files and caches
+*.pbix
+*.pbit
+*.abf
+**/.pbi/
+**/.platform
+**/.local/
+
+# Notebook, Python and editor state
+**/.ipynb_checkpoints/
+**/__pycache__/
+*.py[cod]
+.vscode/
+.idea/
+*.log
+*.zip
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Documents (keep the repo code-first; add report screenshots as PNG if wanted)
+*.pdf
+*.docx
