@@ -104,6 +104,15 @@ The 4,000 closures happened in March but were reported later. They are counted i
 - **Pipeline verification.** A Data Factory notebook activity reruns the notebook in `VERIFY` mode against the published tables. [tests/verify.py](tests/verify.py) reruns the review SQL locally in SQLite and checks 4,800 rows, 24 monthly control totals, district balances, duplicate keys, boundary cases and the 40-team ranking.
 - **Power BI report.** The PBIP project pairs a semantic model, with the synthetic aggregate data embedded in import mode, and 13 DAX measures across two report pages. **Operations** compares demand, closures and the age of outstanding work. **Corrections** compares the initial and revised releases. The measures add intake and closures over the selected period and take the final month's balance for outstanding work.
 
+## Architecture decisions and cost trade-offs
+
+The short version. The full reasoning is in [docs/architecture-decisions.md](docs/architecture-decisions.md).
+
+- **Fabric F2, not a larger capacity.** The FULL run processed all 1,000,000 requests in 83 seconds, and the notebook uses 8 shuffle partitions. F2 is the smallest Fabric capacity SKU and was enough for the full run, the verification pipeline, and the failure drill. A larger capacity such as F64 would sit mostly idle for a batch of this size. Because Fabric capacity is billed while provisioned, the setup notes say to stop the interactive session after the run to release resources.
+- **Fabric Lakehouse instead of raw SQL Server.** The problem needs raw file retention with SHA-256 integrity checks, PySpark validation, conditional Delta `MERGE` upserts, orchestration, SQL review, and Power BI in one workspace. SQL Server could store the aggregates, but it would not provide that end-to-end path on its own.
+- **Revision-aware Delta merges for late corrections.** `nb311_silver` merges on `request_id` and updates a matched row only when the incoming revision is newer (`whenMatchedUpdateAll(condition="s.revision>t.revision")`). The 4,000 late March closures update existing requests once instead of being appended as duplicates. Replaying C left the row count, revision sum, closure count, and row checksum unchanged, and releases B and C remain side by side in `nb311_gold` for comparison.
+- **Quarantine instead of silent drops.** 36 invalid records (impossible dates, reversed dates, invalid priorities; 4 of each in each batch) are kept in `nb311_rejects` with a reason and source batch. A configurable threshold stops publication, and `FAIL_C` drills that stop before the merge.
+
 ## Repository map
 
 ```
@@ -125,6 +134,7 @@ northbank-311-fabric-analytics/
 │   └── Ranking.csv             All 40 teams ranked by aged backlog
 ├── docs/
 │   ├── decision.md             Staffing decision note
+│   ├── architecture-decisions.md  Platform, merge, quarantine and cost trade-offs
 │   └── images/                 Power BI report screenshots (Operations, Corrections, Teams)
 ├── tests/
 │   └── verify.py               Local verification (Python 3.11+, standard library only)
@@ -157,3 +167,17 @@ Follow [fabric/pipeline.md](fabric/pipeline.md). Use a dedicated workspace on ac
 ## Data note
 
 All records are synthetic and generated for a fictional city. The generator deliberately gives selected teams longer waits so the ranking has a clear signal. The project demonstrates reconciliation of late corrections and a tested staffing recommendation on request counts.
+
+### Real-world operational transfer
+
+The synthetic data was a deliberate choice. A fixed seed makes every result exactly reproducible, the generator can inject known defects, and no real resident or case data is published. The trade-off is that the data was designed, not observed, and the records count requests without measuring the labour each one takes.
+
+The extracts were built to mirror failure modes that public-sector casework systems deal with routinely:
+
+- **Late-reported closures:** 4,000 closures effective in March arrive in a later batch.
+- **Duplicate deliveries:** extracts repeat some of their own rows, and C includes older-revision copies.
+- **Malformed records:** impossible dates, closures before opening, and invalid priorities.
+- **Backlog aging and priority:** calendar-day age, a 30-day aged threshold with explicit boundary rules, and urgent work tracked separately.
+- **Crew allocation:** the output is a staffing decision with a 90-day pilot evaluation plan.
+
+The same Fabric medallion, Delta `MERGE`, and Power BI pattern transfers to live municipal 311 feeds, such as the open 311 data published by Toronto and New York City. Those feeds carry request IDs, opened and closed dates, categories, and location fields; a live feed would add source-specific mapping but not change the reconciliation pattern. It also transfers to public-sector caseload operations such as arbitration and adjudication case tracking, which ask the same questions: how many cases are open, how old they are, which closures were recorded late, and where added capacity would clear the largest aged backlog.
