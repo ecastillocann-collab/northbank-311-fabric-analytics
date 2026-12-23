@@ -8,7 +8,7 @@ Northbank 311 is an end-to-end Microsoft Fabric analytics project built on **1,0
 
 ## Dashboard preview
 
-These previews are rendered from the Gold data to mirror the three PBIP report pages. They are not Power BI Desktop captures.
+Design previews (not Power BI Desktop captures).
 
 ### Service operations
 ![Northbank 311 Service operations dashboard](docs/images/01-service-operations.png)
@@ -16,8 +16,8 @@ These previews are rendered from the Gold data to mirror the three PBIP report p
 ### Closure corrections
 ![Northbank 311 Closure corrections dashboard](docs/images/02-closure-corrections.png)
 
-### Team performance
-![Northbank 311 Team performance dashboard](docs/images/03-team-performance.png)
+### Teams
+![Northbank 311 Teams dashboard](docs/images/03-team-performance.png)
 
 ## Environment
 
@@ -53,7 +53,7 @@ flowchart LR
         PY["tests/verify.py<br/>local, standard library"]
     end
     subgraph OUT["Reporting"]
-        PBI["Power BI, 3 pages<br/>Operations · Corrections · Team performance"]
+        PBI["Power BI, 3 pages<br/>Operations · Corrections · Teams"]
         DEC["Decision note<br/>90-day Eastbank Roads pilot"]
     end
     A --> BR
@@ -104,7 +104,7 @@ The 4,000 closures happened in March but were reported later. They are counted i
 - **Monthly backlog balance verification.** Every month in every release must satisfy opening backlog + intake − closures = closing backlog. Boundary rules are tested explicitly: a request open exactly 30 days counts as aged, and a request closed on month end is not open.
 - **Release versioning.** Releases A, B and C sit side by side in `nb311_gold` (4,800 rows). One release is selected before any total is calculated, so corrections never overwrite the earlier view.
 - **Pipeline verification.** A Data Factory notebook activity reruns the notebook in `VERIFY` mode against the published tables. [tests/verify.py](tests/verify.py) reruns the review SQL locally in SQLite and checks 4,800 rows, 24 monthly control totals, district balances, duplicate keys, boundary cases and the 40-team ranking.
-- **Power BI report.** The PBIP project pairs a semantic model, with the synthetic aggregate data embedded in import mode, and 13 DAX measures across three report pages. **Operations** compares demand, closures and the age of outstanding work. **Corrections** compares the initial and revised releases. **Team performance** compares team workload, aged backlog by service and aged share by district. The measures add intake and closures over the selected period and take the final month's balance for outstanding work.
+- **Power BI report.** The PBIP project pairs a semantic model, with the synthetic aggregate data embedded in import mode, and 27 DAX measures across three report pages. **Operations** (18 visuals) compares demand, closures and the age of outstanding work. **Corrections** (19 visuals) compares the initial and revised releases. **Teams** (16 visuals) compares team workload, aged backlog by service and aged share by district. The measures add intake and closures over the selected period and take the final month's balance for outstanding work.
 
 ## Architecture decisions and cost trade-offs
 
@@ -127,7 +127,7 @@ northbank-311-fabric-analytics/
 │   └── Review.sql              T-SQL review queries for the Lakehouse SQL analytics endpoint
 ├── powerbi/
 │   ├── Northbank.pbip          Power BI project entry point
-│   ├── Northbank.Report/       Report definition, pages Operations, Corrections and Team performance
+│   ├── Northbank.Report/       Report definition, pages Operations, Corrections and Teams
 │   ├── Northbank.SemanticModel/ Import semantic model with embedded synthetic aggregates and DAX measures
 │   └── Measures.dax            DAX measures, listed for reading
 ├── data/
@@ -137,7 +137,7 @@ northbank-311-fabric-analytics/
 ├── docs/
 │   ├── decision.md             Staffing decision note
 │   ├── architecture-decisions.md  Platform, merge, quarantine and cost trade-offs
-│   └── images/                 Dashboard previews rendered from Gold data, not Power BI Desktop captures (Operations, Corrections, Team performance)
+│   └── images/                 Design previews (not Power BI Desktop captures) (Operations, Corrections, Teams)
 ├── tests/
 │   └── verify.py               Local verification (Python 3.11+, standard library only)
 └── tools/
