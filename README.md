@@ -6,9 +6,9 @@ Would 4,000 late-reported closure records change which team should get an extra 
 
 Northbank 311 is an end-to-end Microsoft Fabric analytics project built on **1,000,000 synthetic service requests** from a fictional city, covering **April 2024 to March 2026**. It runs from cloud provisioning through ingestion, data-quality gates, idempotent Delta Lake merges, reconciliation, pipeline verification, SQL review and a three-page Power BI report, and ends in a written staffing recommendation.
 
-## Dashboard preview
+## Dashboard
 
-Design previews (not Power BI Desktop captures).
+Exported from Power BI Desktop (PDF export of the report).
 
 ### Service operations
 ![Northbank 311 Service operations dashboard](docs/images/01-service-operations.png)
@@ -17,7 +17,9 @@ Design previews (not Power BI Desktop captures).
 ![Northbank 311 Closure corrections dashboard](docs/images/02-closure-corrections.png)
 
 ### Teams
-![Northbank 311 Teams dashboard](docs/images/03-team-performance.png)
+The page tab is **Teams**; the title on the canvas reads **Team performance**.
+
+![Northbank 311 Teams page, titled Team performance](docs/images/03-team-performance.png)
 
 ## Environment
 
@@ -137,7 +139,7 @@ northbank-311-fabric-analytics/
 ├── docs/
 │   ├── decision.md             Staffing decision note
 │   ├── architecture-decisions.md  Platform, merge, quarantine and cost trade-offs
-│   └── images/                 Design previews (not Power BI Desktop captures) (Operations, Corrections, Teams)
+│   └── images/                 Exported from Power BI Desktop (PDF export): Operations, Corrections, Teams
 ├── tests/
 │   └── verify.py               Local verification (Python 3.11+, standard library only)
 └── tools/
