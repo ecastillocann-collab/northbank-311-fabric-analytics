@@ -95,7 +95,7 @@ The 4,000 closures happened in March but were reported later. They are counted i
 
 ## Engineering and verification highlights
 
-- **End-to-end run in 83 seconds.** The Fabric FULL run processed all 1,000,000 requests through ingestion, validation, merges, monthly aggregation and checks in 83 seconds.
+- **Full run measured at about 83 seconds on F2 capacity.** The Fabric FULL run processed all 1,000,000 requests through ingestion, validation, merges, monthly aggregation and checks.
 - **Idempotent Delta Lake MERGE.** Incoming rows update an existing request only when the revision number is newer (`whenMatchedUpdateAll(condition="s.revision>t.revision")`). Replaying the correction batch left the record count, revision sum, closure count and row checksum unchanged.
 - **Data-quality gate with quarantine.** 36 invalid records (impossible dates, reversed dates, invalid priorities) were isolated in `nb311_rejects` rather than dropped silently. A configurable rejection threshold stops publication, and the `FAIL_C` mode drills a real pipeline failure.
 - **Source integrity.** Each generated extract is checked against an expected SHA-256 hash before parsing, and raw copies are kept in bronze.
@@ -108,7 +108,7 @@ The 4,000 closures happened in March but were reported later. They are counted i
 
 The short version. The full reasoning is in [docs/architecture-decisions.md](docs/architecture-decisions.md).
 
-- **Fabric F2, not a larger capacity.** The FULL run processed all 1,000,000 requests in 83 seconds, and the notebook uses 8 shuffle partitions. F2 is the smallest Fabric capacity SKU and was enough for the full run, the verification pipeline, and the failure drill. A larger capacity such as F64 would sit mostly idle for a batch of this size. Because Fabric capacity is billed while provisioned, the setup notes say to stop the interactive session after the run to release resources.
+- **Fabric F2, not a larger capacity.** A full run measured at about 83 seconds on F2 capacity processed all 1,000,000 requests, and the notebook uses 8 shuffle partitions. F2 is the smallest Fabric capacity SKU and was enough for the full run, the verification pipeline, and the failure drill. A larger capacity such as F64 would sit mostly idle for a batch of this size. Because Fabric capacity is billed while provisioned, the setup notes say to stop the interactive session after the run to release resources.
 - **Fabric Lakehouse instead of raw SQL Server.** The problem needs raw file retention with SHA-256 integrity checks, PySpark validation, conditional Delta `MERGE` upserts, orchestration, SQL review, and Power BI in one workspace. SQL Server could store the aggregates, but it would not provide that end-to-end path on its own.
 - **Revision-aware Delta merges for late corrections.** `nb311_silver` merges on `request_id` and updates a matched row only when the incoming revision is newer (`whenMatchedUpdateAll(condition="s.revision>t.revision")`). The 4,000 late March closures update existing requests once instead of being appended as duplicates. Replaying C left the row count, revision sum, closure count, and row checksum unchanged, and releases B and C remain side by side in `nb311_gold` for comparison.
 - **Quarantine instead of silent drops.** 36 invalid records (impossible dates, reversed dates, invalid priorities; 4 of each in each batch) are kept in `nb311_rejects` with a reason and source batch. A configurable threshold stops publication, and `FAIL_C` drills that stop before the merge.

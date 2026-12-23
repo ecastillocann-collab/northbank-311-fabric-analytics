@@ -6,7 +6,7 @@ This note explains the platform and engineering choices behind Northbank 311. Ev
 
 **What was built.** A Fabric **F2** capacity in **Canada East**, a OneLake Lakehouse holding bronze files and Delta tables, a PySpark notebook that applies Delta Lake `MERGE`, a Fabric Data Factory pipeline that reruns the notebook in verification mode, and a Lakehouse SQL analytics endpoint (T-SQL) feeding a Power BI project (PBIP).
 
-**Why F2.** The workload is a batch reconciliation of 1,000,000 service requests. The README records that the FULL run processed all 1,000,000 requests through ingestion, validation, merges, monthly aggregation, and checks in **83 seconds**. The notebook also sets `spark.sql.shuffle.partitions` to 8, which suits a small batch. A capacity sized for large concurrent enterprise workloads, such as F64, would sit mostly idle for a job of this size and duration. F2 is the smallest Fabric capacity SKU, and it was enough to run the full pipeline, the verification pipeline, and the failure drill.
+**Why F2.** The workload is a batch reconciliation of 1,000,000 service requests. The README records that the FULL run processed all 1,000,000 requests through ingestion, validation, merges, monthly aggregation, and checks: a full run measured at about 83 seconds on F2 capacity. The notebook also sets `spark.sql.shuffle.partitions` to 8, which suits a small batch. A capacity sized for large concurrent enterprise workloads, such as F64, would sit mostly idle for a job of this size and duration. F2 is the smallest Fabric capacity SKU, and it was enough to run the full pipeline, the verification pipeline, and the failure drill.
 
 **Cost discipline on F2.**
 - Fabric capacity is billed for provisioned capacity, not per query, so the main cost lever is keeping the capacity running only while it is needed. The setup notes say to stop the completed interactive session to release resources before running the pipeline, and they warn that cloud usage can incur costs.
@@ -106,7 +106,7 @@ Invalid rows go to `nb311_rejects` with their reason and source batch. Valid row
 
 | Decision | Choice | Reason |
 |---|---|---|
-| Platform | Microsoft Fabric F2, Canada East, OneLake Lakehouse | Full 1,000,000-row run in 83 seconds; smallest capacity SKU fits the workload |
+| Platform | Microsoft Fabric F2, Canada East, OneLake Lakehouse | Full run measured at about 83 seconds on F2 capacity across 1,000,000 rows; smallest capacity SKU fits the workload |
 | Processing | PySpark with Delta Lake `MERGE` | Conditional upserts on `request_id` by newer revision |
 | Late corrections | Revision-aware merge plus release versioning | 4,000 late closures applied once, without duplicates, with B preserved for comparison |
 | Bad records | `nb311_rejects` quarantine with thresholds | 36 invalid rows kept for audit; configurable stop and `FAIL_C` drill |
