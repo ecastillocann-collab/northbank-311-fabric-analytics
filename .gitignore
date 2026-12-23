@@ -18,11 +18,12 @@ data/B.csv
 data/C.csv
 *.parquet
 
-# Power BI binary files and caches
+# Power BI binary files and caches (Desktop-local settings and data cache)
 *.pbix
 *.pbit
 *.abf
 **/.pbi/
+**/localSettings.json
 **/.platform
 **/.local/
 

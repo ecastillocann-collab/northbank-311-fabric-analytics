@@ -1,110 +1,20 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
   "name": "aa5dbfc52752f967db1f",
   "position": {
-    "x": 20,
-    "y": 144,
+    "x": 393,
+    "y": 131.27272727272734,
     "z": 5000,
-    "height": 275,
-    "width": 1240,
+    "height": 58,
+    "width": 160,
     "tabOrder": 5000
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "card",
     "query": {
       "queryState": {
         "Values": {
           "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "nb311_gold"
-                    }
-                  },
-                  "Property": "Month"
-                }
-              },
-              "queryRef": "nb311_gold.Month",
-              "nativeQueryRef": "Month",
-              "active": true
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "nb311_gold"
-                    }
-                  },
-                  "Property": "Initial Received"
-                }
-              },
-              "queryRef": "nb311_gold.Initial Received",
-              "nativeQueryRef": "Initial Received",
-              "active": true
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "nb311_gold"
-                    }
-                  },
-                  "Property": "Received"
-                }
-              },
-              "queryRef": "nb311_gold.Received",
-              "nativeQueryRef": "Received",
-              "active": true
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "nb311_gold"
-                    }
-                  },
-                  "Property": "Initial Closed"
-                }
-              },
-              "queryRef": "nb311_gold.Initial Closed",
-              "nativeQueryRef": "Initial Closed",
-              "active": true
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "nb311_gold"
-                    }
-                  },
-                  "Property": "Closed"
-                }
-              },
-              "queryRef": "nb311_gold.Closed",
-              "nativeQueryRef": "Closed",
-              "active": true
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "nb311_gold"
-                    }
-                  },
-                  "Property": "Initial Open"
-                }
-              },
-              "queryRef": "nb311_gold.Initial Open",
-              "nativeQueryRef": "Initial Open",
-              "active": true
-            },
             {
               "field": {
                 "Measure": {
@@ -119,72 +29,63 @@
               "queryRef": "nb311_gold.Open",
               "nativeQueryRef": "Open",
               "active": true
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "nb311_gold"
-                    }
-                  },
-                  "Property": "Initial Aged 30+"
-                }
-              },
-              "queryRef": "nb311_gold.Initial Aged 30+",
-              "nativeQueryRef": "Initial Aged 30+",
-              "active": true
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "nb311_gold"
-                    }
-                  },
-                  "Property": "Aged 30+"
-                }
-              },
-              "queryRef": "nb311_gold.Aged 30+",
-              "nativeQueryRef": "Aged 30+",
-              "active": true
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "nb311_gold"
-                    }
-                  },
-                  "Property": "Aged change"
-                }
-              },
-              "queryRef": "nb311_gold.Aged change",
-              "nativeQueryRef": "Aged change",
-              "active": true
             }
           ]
         }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "nb311_gold"
-                  }
-                },
-                "Property": "Month"
+      }
+    },
+    "objects": {
+      "labels": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
               }
             },
-            "direction": "Descending"
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "28D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#142F46'"
+                    }
+                  }
+                }
+              }
+            }
           }
-        ]
-      }
+        }
+      ],
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -193,39 +94,27 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Northbank 311   /   Initial and revised releases · latest month first'"
+                  "Value": "'Open'"
                 }
               }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#12354B'"
-                    }
-                  }
-                }
-              }
-            },
-            "fontSize": {
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
-                }
-              }
-            },
-            "bold": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
+                  "Value": "'Open'"
                 }
               }
             }
@@ -238,25 +127,74 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#F2F7F8'"
-                    }
-                  }
+                  "Value": "false"
                 }
               }
             },
             "transparency": {
               "expr": {
                 "Literal": {
+                  "Value": "100D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
                   "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

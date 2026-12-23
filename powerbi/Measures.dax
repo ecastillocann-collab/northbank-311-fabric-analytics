@@ -22,4 +22,32 @@ Aged change = [Aged 30+] - [Initial Aged 30+]
 
 Late closures = [Closed] - [Initial Closed]
 
-Urgent aged = CALCULATE([Aged 30+], KEEPFILTERS(nb311_gold[priority]="P1"))
+Urgent aged = COALESCE(CALCULATE([Aged 30+], KEEPFILTERS(nb311_gold[priority]="P1")),0)
+
+Open comparison = VAR _day = MAX(nb311_gold[month_end]) VAR _prev = CALCULATE([Open], REMOVEFILTERS(nb311_gold[Month]), nb311_gold[month_end] = EOMONTH(_day,-1)) VAR _gap = [Open] - _prev RETURN IF(ISBLANK(_prev), BLANK(), FORMAT(_gap, "+#,0;-#,0;0") & " vs " & FORMAT(EOMONTH(_day,-1),"MMM"))
+
+Aged 30+ comparison = VAR _day = MAX(nb311_gold[month_end]) VAR _prev = CALCULATE([Aged 30+], REMOVEFILTERS(nb311_gold[Month]), nb311_gold[month_end] = EOMONTH(_day,-1)) VAR _gap = [Aged 30+] - _prev RETURN IF(ISBLANK(_prev), BLANK(), FORMAT(_gap, "+#,0;-#,0;0") & " vs " & FORMAT(EOMONTH(_day,-1),"MMM"))
+
+Aged share comparison = VAR _day = MAX(nb311_gold[month_end]) VAR _prev = CALCULATE([Aged share], REMOVEFILTERS(nb311_gold[Month]), nb311_gold[month_end] = EOMONTH(_day,-1)) VAR _gap = [Aged share] - _prev RETURN IF(ISBLANK(_prev), BLANK(), FORMAT(_gap * 100, "+0.0;-0.0;0.0") & " pp" & " vs " & FORMAT(EOMONTH(_day,-1),"MMM"))
+
+Urgent aged comparison = VAR _day = MAX(nb311_gold[month_end]) VAR _prev = CALCULATE([Urgent aged], REMOVEFILTERS(nb311_gold[Month]), nb311_gold[month_end] = EOMONTH(_day,-1)) VAR _gap = [Urgent aged] - _prev RETURN IF(ISBLANK(_prev), BLANK(), FORMAT(_gap, "+#,0;-#,0;0") & " vs " & FORMAT(EOMONTH(_day,-1),"MMM"))
+
+Top eight = VAR _leaders = TOPN(8,ALLSELECTED(nb311_gold[Team]),[Aged 30+],DESC,[Urgent aged],DESC,nb311_gold[Team],ASC) RETURN IF(CONTAINS(_leaders,nb311_gold[Team],SELECTEDVALUE(nb311_gold[Team])),[Aged 30+],BLANK())
+
+Leading team = VAR _leaders = TOPN(1,ALLSELECTED(nb311_gold[Team]),[Aged 30+],DESC,[Urgent aged],DESC,nb311_gold[Team],ASC) RETURN CONCATENATEX(_leaders,nb311_gold[Team],"")
+
+Team contribution = VAR _leaders = TOPN(1,ALLSELECTED(nb311_gold[Team]),[Aged 30+],DESC,[Urgent aged],DESC,nb311_gold[Team],ASC) RETURN DIVIDE(MAXX(_leaders,[Aged 30+]),[Aged 30+])
+
+Initial release = VAR _day = MAX(nb311_gold[month_end]) RETURN "Release B  ·  " & FORMAT(_day,"MMMM yyyy")
+
+Revised release = VAR _day = MAX(nb311_gold[month_end]) RETURN "Release C  ·  " & FORMAT(_day,"MMMM yyyy")
+
+Open relative change = IF([Initial Open] > 0, FORMAT(DIVIDE([Open change],[Initial Open]),"+0.0%;-0.0%;0.0%") & " vs initial","No initial backlog")
+
+Aged relative change = IF([Initial Aged 30+] > 0, FORMAT(DIVIDE([Aged change],[Initial Aged 30+]),"+0.0%;-0.0%;0.0%") & " vs initial","No initial backlog")
+
+Opening = VAR _day = MAX(nb311_gold[month_end]) RETURN CALCULATE([Open], REMOVEFILTERS(nb311_gold[Month]), nb311_gold[month_end] = EOMONTH(_day,-1))
+
+March intake = VAR _day = MAX(nb311_gold[month_end]) RETURN CALCULATE([Received],nb311_gold[month_end]=_day)
+
+March closures = VAR _day = MAX(nb311_gold[month_end]) RETURN -CALCULATE([Closed],nb311_gold[month_end]=_day)
